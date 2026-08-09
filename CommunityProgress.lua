@@ -27,6 +27,7 @@ local overlayFrame
 local lastRequestTime = 0
 local lastKnownProgress
 local hasInitializedProgress = false
+local moveModeActive = false
 
 ------------------------------------------------------------
 -- Data Helper Functions
@@ -107,7 +108,9 @@ else
 end
 
 notifyFrame:SetScript("OnDragStart", function(self)
-    self:StartMoving()
+    if moveModeActive then
+        self:StartMoving()
+    end
 end)
 
 notifyFrame:SetScript("OnDragStop", function(self)
@@ -200,11 +203,13 @@ end
 SLASH_COMMUNITYPROGRESSMOVE1 = "/cpmove"
 
 SlashCmdList["COMMUNITYPROGRESSMOVE"] = function()
-    if notifyFrame:IsShown() then
+    if moveModeActive then
+        moveModeActive = false
         notifyFrame.fadeAnim:Stop()
         notifyFrame:Hide()
         PrintStatus("Move mode OFF")
     else
+        moveModeActive = true
         notifyFrame.fadeAnim:Stop()
         notifyFrame:SetAlpha(1)
         notifyFrame.text:SetText(GetCommunityProgress() or 0)
