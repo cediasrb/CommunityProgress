@@ -5,7 +5,7 @@ local function PrintStatus(message)
     print("|cff3399ffCommunity Progress:|r |cff33ff33" .. message .. "|r")
 end
 
-PrintStatus("Successfully Loaded!\n\nUse /npmove to manually show icon, and allow movement.\n")
+PrintStatus("Successfully Loaded!\n\nUse /cpmove to manually show icon.\n")
 
 ------------------------------------------------------------
 -- Constants
@@ -197,7 +197,7 @@ end
 -- Slash command: force-show for repositioning
 ------------------------------------------------------------
 
-SLASH_COMMUNITYPROGRESSMOVE1 = "/npmove"
+SLASH_COMMUNITYPROGRESSMOVE1 = "/cpmove"
 
 SlashCmdList["COMMUNITYPROGRESSMOVE"] = function()
     if notifyFrame:IsShown() then
@@ -209,7 +209,7 @@ SlashCmdList["COMMUNITYPROGRESSMOVE"] = function()
         notifyFrame:SetAlpha(1)
         notifyFrame.text:SetText(GetCommunityProgress() or 0)
         notifyFrame:Show()
-        PrintStatus("Move mode ON, drag the icon, then /npmove again to hide")
+        PrintStatus("Move mode ON, drag the icon, then /cpmove again to hide")
     end
 end
 
