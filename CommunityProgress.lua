@@ -5,7 +5,7 @@ local function PrintStatus(message)
     print("|cff3399ffCommunity Progress:|r |cff33ff33" .. message .. "|r")
 end
 local function PrintVersion()
-    print("|cff3399ffCommunity Progress:|r v1.00 by Lokey (Scuffed-Moonguard)")
+    print("|cff3399ffCommunity Progress:|r v1.00 by Cedias (Scuffed-MoonGuard)")
 end
 PrintVersion()
 PrintStatus("Successfully Loaded!\n\nUse /cpmove to manually show icon.\n")
@@ -35,6 +35,41 @@ local moveModeActive = false
 ------------------------------------------------------------
 -- Data Helper Functions
 ------------------------------------------------------------
+
+local function FormatTimeRemaining(seconds)
+    if not seconds or seconds <= 0 then
+        return ""
+    end
+
+    local days = math.floor(seconds / 86400)
+    if days >= 1 then
+        return days .. (days == 1 and " Day" or " Days")
+    end
+
+    local hours = math.floor(seconds / 3600)
+    if hours >= 1 then
+        return hours .. (hours == 1 and " Hour" or " Hours")
+    end
+
+    local minutes = math.floor(seconds / 60)
+    return minutes .. (minutes == 1 and " Minute" or " Minutes")
+end
+
+local function GetEndeavorTimeRemaining()
+    local info = C_NeighborhoodInitiative.GetNeighborhoodInitiativeInfo()
+    if not info or not info.duration then
+        return nil
+    end
+    return info.duration
+end
+
+local function GetAvailableHouseXP()
+    local ok, xp = pcall(C_NeighborhoodInitiative.GetAvailableHouseXP)
+    if ok then
+        return xp
+    end
+    return nil
+end
 
 local function GetCommunityProgress()
     local info = C_NeighborhoodInitiative.GetNeighborhoodInitiativeInfo()
@@ -116,13 +151,6 @@ notifyFrame:SetScript("OnDragStart", function(self)
     end
 end)
 
-notifyFrame:SetScript("OnDragStop", function(self)
-    self:StopMovingOrSizing()
-
-    local point, _, _, x, y = self:GetPoint()
-    CommunityProgressPosDB = { point = point, x = x, y = y }
-end)
-
 notifyFrame:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 
@@ -130,12 +158,19 @@ notifyFrame:SetScript("OnEnter", function(self)
     if ok and auraInstanceID then
         GameTooltip:SetUnitAura("player", auraInstanceID)
     else
-        GameTooltip:SetText("Be a Good Neighbor:\nNeighborly Deeds")
+        GameTooltip:SetText("Community Progress:")
     end
 
     local progress = GetCommunityProgress()
     if progress then
-        GameTooltip:AddLine(progress .. "/100", 1, 1, 1)
+        GameTooltip:AddLine("\nBe a Good Neighbor:")
+        GameTooltip:AddLine("  " .. progress .. "/100", 1, 1, 1)
+    end
+
+    local xpAvail = GetAvailableHouseXP()
+    if xpAvail then
+        GameTooltip:AddLine("\nAvailable House XP:")
+        GameTooltip:AddLine(tostring("  " .. xpAvail), 1, 1, 1)
     end
 
     GameTooltip:Show()
@@ -157,8 +192,12 @@ notifyFrame.border:SetColorTexture(0, 0, 0, 1)
 notifyFrame.border:SetDrawLayer("BACKGROUND")
 
 notifyFrame.text = notifyFrame:CreateFontString(nil, "OVERLAY")
-notifyFrame.text:SetFont(STANDARD_TEXT_FONT, 14, "OUTLINE")
-notifyFrame.text:SetPoint("CENTER", 0, 0)
+notifyFrame.text:SetFont(STANDARD_TEXT_FONT, 12, "OUTLINE")
+notifyFrame.text:SetPoint("BOTTOMRIGHT", 0, 0)
+
+notifyFrame.timeText = notifyFrame:CreateFontString(nil, "OVERLAY")
+notifyFrame.timeText:SetFont(STANDARD_TEXT_FONT, 10, "OUTLINE")
+notifyFrame.timeText:SetPoint("TOP", 0, 12)
 
 notifyFrame.fadeAnim = notifyFrame:CreateAnimationGroup()
 local fadeOut = notifyFrame.fadeAnim:CreateAnimation("Alpha")
@@ -176,6 +215,11 @@ end)
 -- changes. The first read sets baseline.  A change that happens during combat is
 -- held until combat ends.
 local function RefreshNotifyFrame()
+    local remaining = GetEndeavorTimeRemaining()
+    if remaining then
+        notifyFrame.timeText:SetText(FormatTimeRemaining(remaining))
+    end
+
     local progress = GetCommunityProgress()
     if progress == nil then
         return
