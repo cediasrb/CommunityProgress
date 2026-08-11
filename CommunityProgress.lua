@@ -5,7 +5,7 @@ local function PrintStatus(message)
     print("|cff3399ffCommunity Progress:|r |cff33ff33" .. message .. "|r")
 end
 local function PrintVersion()
-    print("|cff3399ffCommunity Progress:|r v1.00 by Cedias (Scuffed-MoonGuard)")
+    print("|cff3399ffCommunity Progress:|r v1.01 by Cedias (Scuffed-MoonGuard)")
 end
 PrintVersion()
 PrintStatus("Successfully Loaded!\n\nUse /cpmove to manually show icon.\n")
